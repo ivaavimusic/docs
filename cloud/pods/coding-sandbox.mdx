@@ -5,6 +5,10 @@ description: Use your Coding sandbox from your own terminal, from scripts, and f
 
 A **Coding sandbox** is a coding agent (Claude Code, Codex, OpenCode or Pi) on its own private computer, run by Singularity Layer. It is an Agent Pod with `agent_id` `coding`. It sleeps after 15 idle minutes and wakes when you use it.
 
+<Tip>
+**Drive it from code.** Create sandboxes with the [platform API](/cloud/pods/sandboxes-for-platforms), then run commands, read and write files, open ports and clone with the [Sandbox API](/cloud/pods/sandbox) (`/pods/v1/pods/{id}/exec`, `/files`, `/ports`). The routes say "pods" because a Coding sandbox shares the Agent Pods API.
+</Tip>
+
 Besides the browser, you can:
 
 - open its terminal from your own machine with `singularity sandbox connect`,
