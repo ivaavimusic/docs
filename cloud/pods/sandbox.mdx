@@ -20,7 +20,7 @@ Every Agent Pod is a real machine. The Sandbox API lets you use it like one: run
 
 ## Who can use it
 
-Only the pod's owner: signed in to the dashboard, or with a compute API key that has the **`pods:control:write`** scope. A pod's own key (the one the agent holds) is always refused, so an agent cannot get a shell on itself through the platform. A key without the scope gets `403` with `details.required_scope`.
+Only the pod's owner: signed in to the dashboard, or with a compute API key that has the **`pods:control:write`** scope (from any login, no wallet needed). A pod's own key (the one the agent holds) is always refused, so an agent cannot get a shell on itself through the platform. A key without the scope gets `403` with `details.required_scope`.
 
 ## Run a command
 

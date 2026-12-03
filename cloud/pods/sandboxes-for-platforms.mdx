@@ -9,7 +9,9 @@ You tag every sandbox with your own customer id, cap what you spend, get webhook
 sandbox's terminal in your own app with no Singularity Layer branding.
 
 Base URL: `https://compute.x402layer.cc/pods/v1`. Auth: a compute API key (`X-API-Key: x402c_...`)
-with **`pods:control:write`** (a sandbox runs commands) and **`spend`**, or a wallet signature.
+with **`compute:read`**, **`compute:write`**, **`pods:control:write`** (a sandbox runs commands) and
+**`spend`**. Mint it on **Settings > API keys**. Any login works (wallet, Google, GitHub or X), no
+wallet needed. Sandboxes are paid from your credits; payment headers (x402) are not accepted with a key.
 
 ---
 
@@ -29,6 +31,9 @@ Each sandbox: 2 vCPU, 4 GB memory, 12 GB disk.
 ---
 
 ## 1. Set your platform up (once)
+
+Do this before your first sandbox: creating platform sandboxes is refused until your platform's
+monthly spending cap (`monthly_cap_usd`) is set.
 
 ```bash
 curl -X PUT https://compute.x402layer.cc/pods/v1/platform \

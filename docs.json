@@ -34,14 +34,6 @@
             ]
           },
           {
-            "group": "Slayer Agent",
-            "pages": [
-              "ai-tools/slayer-ai",
-              "ai-tools/slayer-dashboard",
-              "ai-tools/slayer-marketplace"
-            ]
-          },
-          {
             "group": "Core flows",
             "pages": [
               "agentic-access/introduction",
@@ -609,6 +601,21 @@
     {
       "source": "/dashboard",
       "destination": "/user-guide/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/ai-tools/slayer-ai",
+      "destination": "/user-guide/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/ai-tools/slayer-dashboard",
+      "destination": "/user-guide/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/ai-tools/slayer-marketplace",
+      "destination": "/agentic-access/mcp-server",
       "permanent": true
     }
   ]
