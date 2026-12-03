@@ -12,7 +12,8 @@ rather than clicking them in a dashboard.
 
 - **Base URL:** `https://compute.x402layer.cc/pods/v1`
 - **Auth:** `X-API-Key: x402c_...` on every route
-- **Mint a key:** dashboard, **Settings → API Keys**
+- **Mint a key:** dashboard, **Settings → API Keys**. Any login works (wallet, Google, GitHub or X), no wallet needed. The key acts for your account.
+- **Pay:** from your credits. Payment headers (x402) are not accepted with a key.
 
 <Note>
   **This is not the same surface as the pod routes in [Manage a Pod](/cloud/pods/manage).** Those
@@ -254,11 +255,12 @@ its schedule yet, which is not the same as having no tasks.
 
 ## Scopes
 
-Ordinary work needs `compute:read` and `compute:write`. Two powers are deliberately separate, so a
-general-purpose key cannot use them.
+Ordinary work needs `compute:read` and `compute:write`. Creating a pod or sandbox also needs
+`spend`. Two powers are deliberately separate, so a general-purpose key cannot use them.
 
 | Scope | Grants |
 | --- | --- |
+| `spend` | Create pods and sandboxes, paid from your credits |
 | `pods:wallet:write` | Send from a pod wallet, raise its cap, set the backup passphrase |
 | `pods:control:write` | Add and remove connectors, the [Sandbox API](/cloud/pods/sandbox) (exec, files, ports), and a full-power control socket (pod files, skills, backups) |
 
