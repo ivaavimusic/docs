@@ -30,6 +30,19 @@ Each sandbox: 2 vCPU, 4 GB memory, 12 GB disk.
 
 ---
 
+### Sizes
+
+Every size is pay as you go (create with `"size": "medium"`; leave it out for Small):
+
+| Size | Machine | Awake hour | Disk day |
+|---|---|---|---|
+| Small | 2 CPU, 4 GB, 12 GB disk | $0.012 | $0.05 |
+| Medium | 4 CPU, 8 GB, 20 GB disk | $0.024 | $0.09 |
+| Large | 4 CPU, 16 GB, 40 GB disk | $0.04 | $0.17 |
+| XL | 4 CPU, 32 GB, 80 GB disk | $0.07 | $0.34 |
+
+The price is locked when the sandbox is created. `size` and `max_total_usd` are part of the `Idempotency-Key` request: the same key with another size is a conflict. Reads show `size` and `machine`.
+
 ## 1. Set your platform up (once)
 
 Do this before your first sandbox: creating platform sandboxes is refused until your platform's

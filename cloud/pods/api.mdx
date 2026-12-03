@@ -13,7 +13,7 @@ rather than clicking them in a dashboard.
 - **Base URL:** `https://compute.x402layer.cc/pods/v1`
 - **Auth:** `X-API-Key: x402c_...` on every route
 - **Mint a key:** dashboard, **Settings → API Keys**. Any login works (wallet, Google, GitHub or X), no wallet needed. The key acts for your account.
-- **Pay:** from your credits. Payment headers (x402) are not accepted with a key.
+- **Pay:** from your credits. A key owned by a wallet may instead pay a pod create directly: send `"pay_with": "x402"` (or `"mpp"`) with `"network": "base"` or `"solana"` to get the `402` offer, then the same body (same `Idempotency-Key`) with the payment. Account keys (Google, GitHub or X sign-in) always pay from credits.
 
 <Note>
   **This is not the same surface as the pod routes in [Manage a Pod](/cloud/pods/manage).** Those
