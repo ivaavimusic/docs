@@ -63,13 +63,46 @@ agentvault daemon install --frequency weekly   # or daily (launchd / systemd)
 agentvault daemon status
 ```
 
+## Post-quantum encryption (opt-in)
+
+<Note>Requires `agentvault` 0.3.0 or later.</Note>
+
+Your backups are already encrypted on your machine with scrypt and AES-256-GCM. That is symmetric
+cryptography, which quantum computers do not meaningfully weaken. Post-quantum mode adds a **vault key**:
+a hybrid X25519 + ML-KEM-768 key pair (X-Wing). Each backup's data key is wrapped to the vault **public**
+key, so the machine that makes backups never holds anything that can read them. The public-key step stays
+secret unless both X25519 and ML-KEM-768 are broken.
+
+```bash
+agentvault pq init                          # create the vault key here; shows a recovery code on the terminal
+agentvault pq recovery-code                 # show it again (interactive terminal only)
+agentvault pq init --also-passphrase        # same, and your passphrase can also restore new backups
+agentvault pq status                        # setting + public key
+agentvault pq enable --public-key <base64>  # write-only machine: back up to a key made elsewhere
+agentvault pq disable                       # new backups go back to passphrase only
+agentvault restore --vault-key <file>       # or --recovery-code (hidden prompt), --recovery-code-stdin
+```
+
+With post-quantum mode on and no `--also-passphrase`, automatic backups need no stored passphrase at all.
+
+<Warning>
+  **Key custody.** The private key lives in `~/.agentvault/vault-key.json` (readable only by you) and in the
+  recovery code you write down. We never see either. The CLI never takes the recovery code as a
+  command-line value (that would leave it in shell history); it asks at a hidden prompt or reads stdin. If you lose both, backups made without
+  `--also-passphrase` cannot be restored by anyone, including Singularity Layer. Agent Pods cannot restore
+  post-quantum backups, because the key never leaves your machine: restore those with the CLI.
+</Warning>
+
+Older backups are not re-encrypted and keep restoring with their passphrase.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `login [--api-key]` | Browser wallet sign-in, or paste a key |
 | `backup [--all] [--non-interactive]` | Encrypt + upload detected agents |
-| `restore [--dest <dir>]` | Download, decrypt, safely unpack |
+| `restore [--dest <dir>] [--vault-key <file> \| --recovery-code \| --recovery-code-stdin]` | Download, decrypt, safely unpack |
+| `pq init\|enable\|disable\|status` | Opt-in post-quantum encryption with a vault key |
 | `list` | Agents and snapshots |
 | `passphrase set\|clear` | Keychain passphrase for scheduled runs |
 | `daemon install\|uninstall\|status` | Automatic backups |
