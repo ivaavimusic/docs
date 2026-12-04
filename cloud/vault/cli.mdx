@@ -74,7 +74,8 @@ key, so the machine that makes backups never holds anything that can read them. 
 secret unless both X25519 and ML-KEM-768 are broken.
 
 ```bash
-agentvault pq init                          # create the vault key here; prints a recovery code
+agentvault pq init                          # create the vault key here; shows a recovery code on the terminal
+agentvault pq recovery-code                 # show it again (interactive terminal only)
 agentvault pq init --also-passphrase        # same, and your passphrase can also restore new backups
 agentvault pq status                        # setting + public key
 agentvault pq enable --public-key <base64>  # write-only machine: back up to a key made elsewhere
