@@ -199,7 +199,8 @@
                   "cloud/processors/state",
                   "cloud/processors/pricing",
                   "cloud/processors/mcp",
-                  "cloud/processors/webhooks"
+                  "cloud/processors/webhooks",
+                  "cloud/processors/post-quantum"
                 ]
               },
               {
