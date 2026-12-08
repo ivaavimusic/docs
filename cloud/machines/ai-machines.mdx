@@ -63,6 +63,23 @@ curl https://ai.x402compute.cc/<instance-or-slug>/v1/chat/completions \
 
 Deploy the machine as a network node instead of a private endpoint. It serves grid traffic and earns **USDC + SGL**. This mode requires **50,000 SGL staked**. See [Provide Compute](/cloud/provide/overview) for the full node-operator path.
 
+## Singularity MARC 0.8B on an AI machine
+
+[Singularity MARC 0.8B](/cloud/grid/marc) (`singularity-layer/Singularity-MARC-0.8B`) is our own small model that chooses services for AI agents and answers with one JSON decision. You can run it as a private endpoint on either machine type:
+
+| Machine | What to pick | Speed |
+| --- | --- | --- |
+| CPU server | A Vultr or DigitalOcean server with at least 4 GB of RAM and 2 vCPUs, Ubuntu x64 | Slow. A typical request is about 3,600 tokens in, and a small CPU has to read all of them first: about a minute per decision on 2 to 4 vCPUs in our tests, faster with more cores. Fine for an occasional decision, not for a busy app. |
+| GPU machine | Any GPU machine (Vultr or DigitalOcean) | Much faster, a few seconds or less per decision. |
+
+MARC is not offered on the RunPod GPU pods. The machine installs the same full-precision (BF16) file we published for the Grid and serves it with a context window of 8,192 tokens. Call it like any other private endpoint, with `temperature: 0` and the MARC system prompt described on the [MARC page](/cloud/grid/marc). Reading that page first is the quickest way to get a correct decision.
+
+```json
+{ "ai_machine": { "model_id": "singularity-layer/Singularity-MARC-0.8B", "mode": "private" } }
+```
+
+If you only make a few calls, the [Grid](/cloud/grid/marc) is cheaper than renting a machine.
+
 ## GPU machines & regions
 
 AI Machines run on GPU machines across multiple cloud providers and regions. You pick the plan and region at deploy time from the [catalog](/cloud/machines/catalog); the network places the workload.
