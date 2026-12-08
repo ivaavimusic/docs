@@ -124,6 +124,7 @@
                   "cloud/grid/transcription",
                   "cloud/grid/image",
                   "cloud/grid/image-policy",
+                  "cloud/grid/marc",
                   "cloud/grid/systemone",
                   "cloud/grid/playground",
                   "cloud/grid/api",
