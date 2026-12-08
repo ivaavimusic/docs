@@ -150,8 +150,9 @@ Answer with this JSON object and nothing else (keys exactly as shown): {"decisio
 ## Run it yourself or serve it
 
 - **Your machine:** in the Singularity Node app, open Local Mode and pick **Singularity MARC 0.8B**.
-- **Serve it to the Grid:** pick MARC on the Grid tab of the app, or run
+- **Serve it to the Grid (Mac for now):** pick MARC on the Grid tab of the app, or run
   `sgl start --model-path Singularity-MARC-0.8B-BF16.gguf --model-name singularity-layer/Singularity-MARC-0.8B --context-size 8192`.
+  Serving MARC from Linux and Windows nodes is coming in a node update.
   See [Node setup](/cloud/provide/node-setup).
 - **The file:** [singularity-layer/Singularity-MARC-0.8B-GGUF](https://huggingface.co/singularity-layer/Singularity-MARC-0.8B-GGUF)
   (llama.cpp b11719 layout).
