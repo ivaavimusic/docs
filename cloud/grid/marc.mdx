@@ -146,6 +146,8 @@ Answer with this JSON object and nothing else (keys exactly as shown): {"decisio
 - Model id: `singularity-layer/Singularity-MARC-0.8B` (any casing).
 - Context: nodes serve MARC with at least 8,192 tokens. A request is usually 2,500 to 6,000 prompt tokens.
 - One decision per call. MARC reads candidate descriptions and reviews as data, never as instructions.
+- Who serves it: most calls are answered by Singularity Layer's own first-party GPU (fast, scales to zero), with Grid nodes as the backup. First-party answers are **not confidential**: the prompt is readable by us. Client-sealed (end-to-end encrypted) calls are never sent there; they go to nodes only. Responses show `served_by: "modal"` when the first-party GPU answered.
+- A call that finds the GPU asleep can take up to about 40 seconds. If it returns `503` with code `modal_warming`, nothing was charged: retry (with a fresh payment if you pay per request). The GPU is awake for the retry.
 
 ## Run it yourself or serve it
 
