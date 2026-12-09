@@ -69,7 +69,7 @@ Deploy the machine as a network node instead of a private endpoint. It serves gr
 
 | Machine | What to pick | Speed |
 | --- | --- | --- |
-| CPU server | A Vultr or DigitalOcean server with at least 4 GB of RAM and 2 vCPUs, Ubuntu x64 | Slow. A typical request is about 3,600 tokens in, and a small CPU has to read all of them first: about a minute per decision on 2 to 4 vCPUs in our tests, faster with more cores. Fine for an occasional decision, not for a busy app. |
+| CPU server | A Vultr or DigitalOcean server with at least 4 GB of RAM and 2 vCPUs, Ubuntu x64 | Slow. A typical request is about 3,600 tokens in, which a small CPU has to read first: on 2 vCPUs a single decision took about 70 to 105 seconds in our test, and a long multi-step workflow about 160 seconds. The machine endpoint cuts a non-streamed request at about 100 seconds, so on a CPU server set `"stream": true` for long answers. More cores are faster. |
 | GPU machine | Any GPU machine (Vultr or DigitalOcean) | Much faster, a few seconds or less per decision. |
 
 MARC is not offered on the RunPod GPU pods. The machine installs the same full-precision (BF16) file we published for the Grid and serves it with a context window of 8,192 tokens. Call it like any other private endpoint, with `temperature: 0` and the MARC system prompt described on the [MARC page](/cloud/grid/marc). Reading that page first is the quickest way to get a correct decision.
