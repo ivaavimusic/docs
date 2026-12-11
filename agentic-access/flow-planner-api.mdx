@@ -22,11 +22,22 @@ It **plans only**. Nothing is called and nothing is paid for the steps. You run 
   "goal": "Transcribe my podcast, fact-check its claims on the web and write a summary",
   "maxSteps": 3,
   "budgetUsd": 0.5,
-  "networks": ["base", "solana"]
+  "networks": ["base", "solana"],
+  "planner": "xmesh"
 }
 ```
 
 Only `goal` is required (3 to 600 characters). `maxSteps` is 1 to 5. `budgetUsd` only adds a warning when one run of the flow would cost more. `networks` keeps services payable on those networks.
+
+`planner` chooses which model picks the service for each step. The price is the same for all three.
+
+| `planner` | Who picks each step |
+|-----------|---------------------|
+| `default` (or left out) | The default planner. |
+| `marc` | Singularity MARC 0.8B, trained to choose x402 services. |
+| `xmesh` | Singularity xMESH 0.8B, our typed decision model. |
+
+With `marc` or `xmesh`, any step the model cannot decide within a few seconds is picked by the default planner, so a plan is never held up. Each step says who picked it in `pickedBy` (`marc`, `xmesh` or `default`).
 
 ## Ways to pay (pick one per request)
 
@@ -82,6 +93,7 @@ awal x402 pay https://compute.x402layer.cc/compute/flows/plan -X POST \
           "inputExample": { "audio_url": "https://..." },
           "pay": { "protocol": "x402", "method": "POST", "url": "https://...", "priceUsd": 0.02, "networks": ["base"], "options": [{ "network": "base", "amount": "20000", "asset": "0x...", "payTo": "0x..." }] }
         },
+        "pickedBy": "xmesh",
         "alternatives": []
       }
     ]
