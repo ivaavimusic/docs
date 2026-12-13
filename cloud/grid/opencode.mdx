@@ -1,0 +1,50 @@
+---
+title: OpenCode on the Grid
+description: Connect OpenCode to SGL Grid with one command and pick Singularity Layer models from /models, paid from your credits.
+---
+
+[OpenCode](https://opencode.ai) works with any OpenAI-compatible API. One command adds Singularity Layer to your OpenCode config with the models that are live on the Grid right now.
+
+## Setup
+
+<Steps>
+  <Step title="Get a key">
+    Create a compute API key in the dashboard under **Settings → API keys** ([open it](https://cloud.x402compute.cc/network/settings/api-keys)) and add credits. Requests are billed from those credits.
+  </Step>
+  <Step title="Run the setup">
+    ```bash
+    curl -fsSL https://grid.x402compute.cc/setup/opencode | sh
+    ```
+
+    It asks for your key (typing is hidden) and saves it to `~/.config/opencode/singularity-layer.key`, readable only by you. To skip the question, run it as `SGL_API_KEY=x402c_... sh` instead of `sh`.
+  </Step>
+  <Step title="Pick a model">
+    Open OpenCode, run `/models` and choose a **Singularity Layer** model.
+  </Step>
+</Steps>
+
+Run the same command again any time to refresh the model list. Your saved key is kept; set `SGL_NEW_KEY=1` to replace it.
+
+## What the setup changes
+
+- It adds or updates only the `singularity-layer` entry under `provider` in `~/.config/opencode/opencode.json`. Your other providers and settings stay as they are.
+- It backs up the old file next to it first (`opencode.json.bak-<date>`), and changes nothing when the model list is already current.
+- The key is not written into `opencode.json`. The config points to the key file with OpenCode's `{file:...}` reference.
+- It needs `node` or `python3` to edit the JSON. If your `opencode.json` has comments, it stops without changing anything.
+
+You can read the script before running it: `curl -fsSL https://grid.x402compute.cc/setup/opencode | less`. The provider block it installs is at [grid.x402compute.cc/setup/opencode.json](https://grid.x402compute.cc/setup/opencode.json) if you prefer to copy it by hand.
+
+## What to expect
+
+- **Large-context models only.** OpenCode's own prompt and tools are about 10k tokens, so models under 16k context are left out of the list.
+- **Tool calls.** Models served by Grid nodes support tool calls, so OpenCode can edit files and run commands. A model marked without tool support is used for chat only.
+- **Cost.** The price shown in OpenCode is the cheapest live provider, fee included. Each request is billed at the price of the provider that serves it, per token, from your credits.
+
+## Troubleshooting
+
+| You see | Do this |
+| --- | --- |
+| `401` or `402` | Check the key file has your key, and add credits. |
+| `400` about the context limit | Start a fresh session, or pick a model with a larger context. |
+| A model is missing | Run the setup again to refresh the list. |
+| `could not read opencode.json as plain JSON` | Remove the comments from `opencode.json`, or move your settings to `opencode.jsonc`, then run it again. |
