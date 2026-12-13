@@ -130,6 +130,7 @@
                   "cloud/grid/api",
                   "cloud/grid/anthropic-api",
                   "cloud/grid/claude-code",
+                  "cloud/grid/opencode",
                   "cloud/grid/confidential-inference",
                   "cloud/grid/pricing",
                   "api-reference/grid-staking-metrics",
