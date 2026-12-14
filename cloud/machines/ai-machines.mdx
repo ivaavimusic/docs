@@ -24,7 +24,7 @@ description: One-click deploy a GPU running an LLM — get your own OpenAI-compa
 
 The machine runs `llama-server` (llama.cpp), which auto-exposes an OpenAI-compatible API on port `8080`. You get:
 
-- **Endpoint URL**: `https://ai.x402compute.cc/<instance-or-slug>/v1` for VM machines, or a dedicated TLS proxy URL for `gpu-pool` machines (returned as `endpoint`)
+- **Endpoint URL**: `https://ai.x402compute.cc/<instance-or-slug>/v1` for every AI machine, `gpu-pool` included (returned as `endpoint`)
 - **API key** — shown in the UI; sent as `Authorization: Bearer <api_key>`
 
 Both `/v1/chat/completions` and `/v1/models` are served. That makes the endpoint **OpenRouter-ready** and compatible with **any OpenAI-compatible client, app, agent, or router** — point your existing SDK at the base URL and key.
@@ -146,7 +146,7 @@ The response includes an `ai` object with your endpoint details:
 }
 ```
 
-The private endpoint is OpenAI-compatible at the returned `endpoint` value. VM machines use the branded HTTPS proxy (`https://ai.x402compute.cc/<instance-or-slug>/v1`); `gpu-pool` machines use a dedicated TLS proxy URL. Authenticate with `Authorization: Bearer <api_key>`.
+The private endpoint is OpenAI-compatible at the returned `endpoint` value. Every AI machine, `gpu-pool` included, is served on the branded HTTPS endpoint (`https://ai.x402compute.cc/<instance-or-slug>/v1`). Authenticate with `Authorization: Bearer <api_key>`.
 
 The most important lifecycle call is **extend** — it keeps a running machine alive. Extend uses **`extend_hours`** (not `prepaid_hours`):
 
