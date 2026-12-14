@@ -1020,7 +1020,7 @@
           "Compute Instances"
         ],
         "summary": "Provision a compute instance",
-        "description": "Returns x402 and MPP 402 payment challenges when no payment credential is supplied, or provisions a Vultr or DigitalOcean instance after x402 or MPP payment settlement.",
+        "description": "Returns x402 and MPP 402 payment challenges when no payment credential is supplied, or provisions a Singularity Cloud machine after x402 or MPP payment settlement.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1029,10 +1029,12 @@
                 "type": "object",
                 "properties": {
                   "plan": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Plan id from GET /compute/plans, for example sgl-std-1c-1gb. Plan ids from earlier versions of the API are still accepted."
                   },
                   "region": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Region id from the plan's locations. GPU pool plans use gpu-pool."
                   },
                   "os_id": {
                     "type": "integer"
@@ -1055,10 +1057,11 @@
                   "provider": {
                     "type": "string",
                     "enum": [
-                      "vultr",
-                      "digitalocean"
+                      "cloud-a",
+                      "cloud-b",
+                      "gpu-pool"
                     ],
-                    "description": "Optional provider hint. Plan IDs with do: prefix resolve to DigitalOcean."
+                    "description": "Optional machine pool. Usually omit it: the plan id already selects the pool."
                   },
                   "network": {
                     "type": "string",
@@ -1421,11 +1424,11 @@
                 "properties": {
                   "plan": {
                     "type": "string",
-                    "description": "Target plan id from GET /compute/plans. DigitalOcean plans use the do: prefix."
+                    "description": "Target plan id from GET /compute/plans (for example sgl-std-2c-4gb). Plan ids from earlier versions of the API are still accepted."
                   },
                   "confirm_disk_resize": {
                     "type": "boolean",
-                    "description": "Required when the target resize grows disk capacity, especially for DigitalOcean where disk growth is irreversible."
+                    "description": "Required (true) when the target plan has a larger disk than the current one. Disk growth cannot be undone."
                   }
                 },
                 "required": [
@@ -4871,7 +4874,7 @@
                   },
                   "plan": {
                     "type": "string",
-                    "description": "Compute plan id from `GET /compute/plans`. DigitalOcean plans use the `do:` prefix."
+                    "description": "Compute plan id from `GET /compute/plans`, for example `sgl-std-2c-4gb`. Plan ids from earlier versions of the API are still accepted."
                   },
                   "region": {
                     "type": "string",

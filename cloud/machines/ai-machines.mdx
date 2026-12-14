@@ -24,7 +24,7 @@ description: One-click deploy a GPU running an LLM — get your own OpenAI-compa
 
 The machine runs `llama-server` (llama.cpp), which auto-exposes an OpenAI-compatible API on port `8080`. You get:
 
-- **Endpoint URL** — `https://ai.x402compute.cc/<instance-or-slug>/v1` for VM providers, or the provider TLS proxy for RunPod
+- **Endpoint URL**: `https://ai.x402compute.cc/<instance-or-slug>/v1` for VM machines, or a dedicated TLS proxy URL for `gpu-pool` machines (returned as `endpoint`)
 - **API key** — shown in the UI; sent as `Authorization: Bearer <api_key>`
 
 Both `/v1/chat/completions` and `/v1/models` are served. That makes the endpoint **OpenRouter-ready** and compatible with **any OpenAI-compatible client, app, agent, or router** — point your existing SDK at the base URL and key.
@@ -69,10 +69,10 @@ Deploy the machine as a network node instead of a private endpoint. It serves gr
 
 | Machine | What to pick | Speed |
 | --- | --- | --- |
-| CPU server | A Vultr or DigitalOcean server with at least 4 GB of RAM and 2 vCPUs, Ubuntu x64 | Slow. A typical request is about 3,600 tokens in, which a small CPU has to read first: on 2 vCPUs a single decision took about 70 to 105 seconds in our test, and a long multi-step workflow about 160 seconds. The machine endpoint cuts a non-streamed request at about 100 seconds, so on a CPU server set `"stream": true` for long answers. More cores are faster. |
-| GPU machine | Any GPU machine (Vultr or DigitalOcean) | Much faster, a few seconds or less per decision. |
+| CPU server | A Singularity Cloud server with at least 4 GB of RAM and 2 vCPUs, Ubuntu x64 | Slow. A typical request is about 3,600 tokens in, which a small CPU has to read first: on 2 vCPUs a single decision took about 70 to 105 seconds in our test, and a long multi-step workflow about 160 seconds. The machine endpoint cuts a non-streamed request at about 100 seconds, so on a CPU server set `"stream": true` for long answers. More cores are faster. |
+| GPU machine | Any GPU machine outside the `gpu-pool` pool | Much faster, a few seconds or less per decision. |
 
-MARC is not offered on the RunPod GPU pods. The machine installs the same full-precision (BF16) file we published for the Grid and serves it with a context window of 8,192 tokens. Call it like any other private endpoint, with `temperature: 0` and the MARC system prompt described on the [MARC page](/cloud/grid/marc). Reading that page first is the quickest way to get a correct decision.
+MARC is not offered on `gpu-pool` GPU machines. The machine installs the same full-precision (BF16) file we published for the Grid and serves it with a context window of 8,192 tokens. Call it like any other private endpoint, with `temperature: 0` and the MARC system prompt described on the [MARC page](/cloud/grid/marc). Reading that page first is the quickest way to get a correct decision.
 
 ```json
 { "ai_machine": { "model_id": "singularity-layer/Singularity-MARC-0.8B", "mode": "private" } }
@@ -82,7 +82,7 @@ If you only make a few calls, the [Grid](/cloud/grid/marc) is cheaper than renti
 
 ## GPU machines & regions
 
-AI Machines run on GPU machines across multiple cloud providers and regions. You pick the plan and region at deploy time from the [catalog](/cloud/machines/catalog); the network places the workload.
+AI Machines run on GPU machines across multiple machine pools and regions. You pick the plan and region at deploy time from the [catalog](/cloud/machines/catalog); the network places the workload.
 
 ## Fully managed
 
@@ -103,7 +103,7 @@ AI Machines use the same control API as [SGL Machines](/cloud/machines/overview)
 - **Private endpoint** — `"ai_machine": { "model_id": "<model-id>", "mode": "private" }`. `mode` must be `"private"`.
 - **Join the grid** — `"deploy_node": { "model_id": "<model-id>" }`. This self-installs the box as a grid node owned by the paying wallet (Solana x402, stake-gated).
 
-`os_id` is the provider GPU image id from the machine [catalog](/cloud/machines/catalog) (it varies by provider). `prepaid_hours` is an integer of at least 24.
+`os_id` is the GPU image id from the machine [catalog](/cloud/machines/catalog) (it varies by machine pool). `prepaid_hours` is an integer of at least 24.
 
 <Warning>
   Managed grid-node deploys require **Solana x402** because the paying wallet becomes the staked operator wallet. Private AI Machines can use x402, MPP, or prepaid USD credits.
@@ -113,11 +113,11 @@ AI Machines use the same control API as [SGL Machines](/cloud/machines/overview)
 
 | Selection | How to choose it | Notes |
 | --- | --- | --- |
-| Compute | Pick a `plan` from `GET /compute/plans`. | Plan rows include provider, GPU type/VRAM, vCPU, RAM, disk, hourly price, and valid regions. |
-| Region | Set `region` from the selected plan's `locations`. | RunPod uses `runpod`; VM providers use provider region ids. |
+| Compute | Pick a `plan` from `GET /compute/plans`. | Plan rows include the machine pool (`provider`), GPU type/VRAM, vCPU, RAM, disk, hourly price, and valid regions. |
+| Region | Set `region` from the selected plan's `locations`. | `gpu-pool` plans use region `gpu-pool`; other plans use datacentre region ids such as `ewr`. |
 | Model | Set `ai_machine.model_id` for a private endpoint or `deploy_node.model_id` for a grid node. | The API rejects GPUs with too little VRAM before charging. |
 | Port | Private AI Machines use the managed OpenAI-compatible server on port `8080`. | Agents receive the final HTTPS endpoint in the deploy response. Arbitrary port selection is not part of the AI Machine contract today. |
-| Access | Pass `ssh_public_key`, `ssh_key_id`, or use the one-time password endpoint where supported. | DigitalOcean requires SSH keys. Vultr can expose a one-time password fallback. RunPod AI pods do not provide buyer SSH/root access. |
+| Access | Pass `ssh_public_key`, `ssh_key_id`, or use the one-time password endpoint where supported. | `cloud-b` (`sgl-cs-` plans) requires SSH keys. `cloud-a` can expose a one-time password fallback. `gpu-pool` AI machines do not provide buyer SSH/root access. |
 
 ```bash
 curl -X POST https://compute.x402layer.cc/compute/provision \
@@ -126,7 +126,7 @@ curl -X POST https://compute.x402layer.cc/compute/provision \
   -d '{
     "plan": "<gpu-plan-id>",
     "region": "<region>",
-    "os_id": <provider-gpu-image-id>,
+    "os_id": <gpu-image-id>,
     "prepaid_hours": 720,
     "network": "base",
     "ai_machine": { "model_id": "<model-id>", "mode": "private" }
@@ -146,7 +146,7 @@ The response includes an `ai` object with your endpoint details:
 }
 ```
 
-The private endpoint is OpenAI-compatible at the returned `endpoint` value. VM providers use the branded HTTPS proxy (`https://ai.x402compute.cc/<instance-or-slug>/v1`); RunPod uses its provider TLS proxy. Authenticate with `Authorization: Bearer <api_key>`.
+The private endpoint is OpenAI-compatible at the returned `endpoint` value. VM machines use the branded HTTPS proxy (`https://ai.x402compute.cc/<instance-or-slug>/v1`); `gpu-pool` machines use a dedicated TLS proxy URL. Authenticate with `Authorization: Bearer <api_key>`.
 
 The most important lifecycle call is **extend** — it keeps a running machine alive. Extend uses **`extend_hours`** (not `prepaid_hours`):
 
@@ -171,7 +171,7 @@ The whole compute API is x402-native, so an agent with a funded wallet can run t
       -d '{
         "plan": "<gpu-plan-id>",
         "region": "<region>",
-        "os_id": <provider-gpu-image-id>,
+        "os_id": <gpu-image-id>,
         "prepaid_hours": 720,
         "network": "base",
         "ai_machine": { "model_id": "<model-id>", "mode": "private" }
@@ -195,7 +195,7 @@ The whole compute API is x402-native, so an agent with a funded wallet can run t
       -d '{
         "plan": "<gpu-plan-id>",
         "region": "<region>",
-        "os_id": <provider-gpu-image-id>,
+        "os_id": <gpu-image-id>,
         "prepaid_hours": 720,
         "network": "base",
         "ai_machine": { "model_id": "<model-id>", "mode": "private" }
